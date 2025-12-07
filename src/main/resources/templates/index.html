@@ -1,0 +1,402 @@
+<!-- File: src/main/resources/templates/index.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Hỗ trợ Học tập - IT Student</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 40px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e9ecef;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #4361ee;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            color: #212529;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .feature-card p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .student-section {
+            padding: 0 40px 40px;
+        }
+
+        .student-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #212529;
+        }
+
+        .student-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .student-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            border-color: #4361ee;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.1);
+        }
+
+        .student-card h4 {
+            color: #212529;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .student-card p {
+            color: #6c757d;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-chat {
+            background: #4361ee;
+            color: white;
+        }
+
+        .btn-upload {
+            background: #4cc9f0;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .create-student {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .create-student h3 {
+            margin-bottom: 20px;
+            color: #212529;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4361ee;
+        }
+
+        .btn-create {
+            background: #4ade80;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+        }
+
+        .error {
+            background: #fee;
+            color: #dc3545;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 40px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #adb5bd;
+        }
+
+        @media (max-width: 768px) {
+            .features {
+                padding: 20px;
+                grid-template-columns: 1fr;
+            }
+
+            .student-section {
+                padding: 0 20px 20px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-robot"></i> Chatbot Hỗ trợ Học tập CNTT</h1>
+        <p>Ứng dụng thông minh hỗ trợ sinh viên CNTT lập kế hoạch học tập, quản lý môn học và tối ưu lộ trình đào tạo</p>
+    </div>
+
+    <div th:if="${error}" class="error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-file-excel"></i>
+            </div>
+            <h3>Đọc File Excel</h3>
+            <p>Tự động đọc và phân tích file Excel chứa thông tin môn học, lịch học của sinh viên</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+            <h3>Chat Thông Minh</h3>
+            <p>Trả lời câu hỏi về lộ trình học tập, môn học, tín chỉ, môn tiên quyết và lịch học</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Thống kê Học tập</h3>
+            <p>Phân tích tiến độ học tập, thống kê môn đã học, còn thiếu và đề xuất kế hoạch học tập</p>
+        </div>
+    </div>
+
+    <div class="student-section">
+        <h2><i class="fas fa-users"></i> Danh sách Sinh viên</h2>
+
+        <div th:if="${students.empty}" class="empty-state">
+            <i class="fas fa-user-graduate"></i>
+            <h3>Chưa có sinh viên nào</h3>
+            <p>Tạo sinh viên mới để bắt đầu sử dụng chatbot</p>
+        </div>
+
+        <div th:unless="${students.empty}" class="student-list">
+            <div class="student-card" th:each="student : ${students}">
+                <h4 th:text="${student.fullName}">Nguyễn Văn A</h4>
+                <p><i class="fas fa-id-card"></i> Mã SV: <span th:text="${student.studentCode}">IT001</span></p>
+                <p><i class="fas fa-book"></i> Ngành: <span th:text="${student.major}">CNTT</span></p>
+                <p><i class="fas fa-graduation-cap"></i> Khóa: <span th:text="${student.course}">K20</span></p>
+                <p><i class="fas fa-calendar-alt"></i> Kỳ hiện tại: <span th:text="${student.currentSemester}">2</span></p>
+
+                <div class="student-actions">
+                    <a th:href="@{/chat/{id}(id=${student.id})}" class="btn btn-chat">
+                        <i class="fas fa-comment"></i> Chat
+                    </a>
+                    <a th:href="@{/upload/{id}(id=${student.id})}" class="btn btn-upload">
+                        <i class="fas fa-upload"></i> Upload
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="create-student">
+            <h3><i class="fas fa-user-plus"></i> Tạo Sinh viên Mới</h3>
+            <form id="createStudentForm" onsubmit="createStudent(event)">
+                <div class="form-group">
+                    <label for="studentCode">Mã sinh viên *</label>
+                    <input type="text" id="studentCode" required placeholder="VD: IT001, B20DCCN123">
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Họ và tên *</label>
+                    <input type="text" id="fullName" required placeholder="Nguyễn Văn A">
+                </div>
+
+                <div class="form-group">
+                    <label for="major">Ngành học</label>
+                    <input type="text" id="major" placeholder="Công nghệ thông tin">
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Khóa học</label>
+                    <input type="text" id="course" placeholder="K20, K21, ...">
+                </div>
+
+                <div class="form-group">
+                    <label for="currentSemester">Kỳ học hiện tại</label>
+                    <input type="number" id="currentSemester" min="1" max="12" value="1">
+                </div>
+
+                <button type="submit" class="btn btn-create">
+                    <i class="fas fa-plus-circle"></i> Tạo Sinh viên
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function createStudent(event) {
+        event.preventDefault();
+
+        const student = {
+            studentCode: document.getElementById('studentCode').value,
+            fullName: document.getElementById('fullName').value,
+            major: document.getElementById('major').value || 'Công nghệ thông tin',
+            course: document.getElementById('course').value || 'K20',
+            currentSemester: parseInt(document.getElementById('currentSemester').value) || 1
+        };
+
+        try {
+            const response = await fetch('/api/students', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(student)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert('Tạo sinh viên thành công!');
+                window.location.reload();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        } catch (error) {
+            alert('Lỗi kết nối: ' + error.message);
+        }
+    }
+
+    // Auto-focus on first input
+    document.getElementById('studentCode').focus();
+</script>
+</body>
+</html>

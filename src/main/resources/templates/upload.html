@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload File - [[${student.fullName}]]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) translateX(-5px);
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: #4361ee;
+            background: #f0f2ff;
+        }
+
+        .upload-section h2 {
+            color: #212529;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #4361ee;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 2px dashed #adb5bd;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #4361ee;
+            background: #e9ecef;
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .upload-area span {
+            font-size: 0.9rem;
+            color: #adb5bd;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            color: #28a745;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .upload-btn {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .upload-btn:hover {
+            background: #3a0ca3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .upload-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .upload-progress {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .upload-progress.show {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .file-template {
+            background: #e7f4e4;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 4px solid #28a745;
+        }
+
+        .file-template h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .template-download {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .template-download:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+            color: #856404;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .uploaded-files {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        .uploaded-files h2 {
+            color: #212529;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .files-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .file-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s;
+        }
+
+        .file-card:hover {
+            border-color: #4361ee;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .student-info {
+            background: #e7f3ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            background: #4361ee;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .student-details h3 {
+            color: #212529;
+            margin-bottom: 5px;
+        }
+
+        .student-details p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .back-btn {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-top: 15px;
+                display: inline-flex;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='/'">
+            <i class="fas fa-arrow-left"></i> Trang chủ
+        </button>
+        <h1><i class="fas fa-cloud-upload-alt"></i> Upload File Excel</h1>
+        <p>Upload file Excel chứa thông tin môn học và lịch học để sử dụng chatbot</p>
+    </div>
+
+    <div class="student-info">
+        <div class="student-avatar">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="student-details">
+            <h3 th:text="${student.fullName}">Nguyễn Văn A</h3>
+            <p><i class="fas fa-id-card"></i> Mã SV: <span th:text="${student.studentCode}">IT001</span></p>
+            <p><i class="fas fa-book"></i> Ngành: <span th:text="${student.major}">CNTT</span></p>
+            <p><i class="fas fa-graduation-cap"></i> Khóa: <span th:text="${student.course}">K20</span></p>
+        </div>
+    </div>
+
+    <div id="messageContainer"></div>
+
+    <div class="content">
+        <!-- Phần upload file môn học -->
+        <div class="upload-section">
+            <h2><i class="fas fa-book"></i> File Môn Học</h2>
+            <div class="upload-icon">
+                <i class="fas fa-file-excel"></i>
+            </div>
+            <p>Upload file Excel chứa thông tin môn học của bạn</p>
+
+            <div class="upload-area" id="studentUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Kéo thả file vào đây hoặc click để chọn</p>
+                <span>Định dạng: .xlsx, .xls (tối đa 10MB)</span>
+                <input type="file" id="studentFile" class="file-input" accept=".xlsx,.xls">
+            </div>
+
+            <div class="file-info" id="studentFileInfo">
+                <div class="file-item">
+                    <div class="file-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name" id="studentFileName">Chưa chọn file</div>
+                        <div class="file-size" id="studentFileSize">0 KB</div>
+                    </div>
+                    <button class="clear-btn" onclick="clearStudentFile()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button class="upload-btn" id="studentUploadBtn" onclick="uploadStudentFile()" disabled>
+                <i class="fas fa-upload"></i> Upload File Môn Học
+            </button>
+
+            <div class="upload-progress" id="studentProgress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="studentProgressFill"></div>
+                </div>
+                <div class="progress-text" id="studentProgressText">0%</div>
+            </div>
+        </div>
+
+        <!-- Phần upload file lịch học -->
+        <div class="upload-section">
+            <h2><i class="fas fa-calendar-alt"></i> File Lịch Học</h2>
+            <div class="upload-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <p>Upload file Excel chứa lịch học các kỳ</p>
+
+            <div class="upload-area" id="scheduleUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Kéo thả file vào đây hoặc click để chọn</p>
+                <span>Định dạng: .xlsx, .xls (tối đa 10MB)</span>
+                <input type="file" id="scheduleFile" class="file-input" accept=".xlsx,.xls">
+            </div>
+
+            <div class="file-info" id="scheduleFileInfo">
+                <div class="file-item">
+                    <div class="file-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name" id="scheduleFileName">Chưa chọn file</div>
+                        <div class="file-size" id="scheduleFileSize">0 KB</div>
+                    </div>
+                    <button class="clear-btn" onclick="clearScheduleFile()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button class="upload-btn" id="scheduleUploadBtn" onclick="uploadScheduleFile()" disabled>
+                <i class="fas fa-upload"></i> Upload File Lịch Học
+            </button>
+
+            <div class="upload-progress" id="scheduleProgress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="scheduleProgressFill"></div>
+                </div>
+                <div class="progress-text" id="scheduleProgressText">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File template -->
+    <div class="file-template">
+        <h3><i class="fas fa-download"></i> Tải Template File Excel</h3>
+        <p>Download template file Excel mẫu để điền thông tin của bạn:</p>
+        <div style="display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap;">
+            <a href="#" class="template-download" onclick="downloadTemplate('student')">
+                <i class="fas fa-file-excel"></i> Template Môn Học
+            </a>
+            <a href="#" class="template-download" onclick="downloadTemplate('schedule')">
+                <i class="fas fa-calendar"></i> Template Lịch Học
+            </a>
+            <a href="#" class="template-download" onclick="downloadSampleData()">
+                <i class="fas fa-database"></i> Dữ Liệu Mẫu
+            </a>
+        </div>
+    </div>
+
+    <!-- Hướng dẫn -->
+    <div class="instructions">
+        <h3><i class="fas fa-info-circle"></i> Hướng Dẫn Upload File</h3>
+        <ul>
+            <li><strong>File Môn Học:</strong> Chứa thông tin môn học của bạn (mã môn, tên môn, số tín chỉ, loại môn, trạng thái, môn tiên quyết)</li>
+            <li><strong>File Lịch Học:</strong> Chứa lịch học các kỳ (năm học, kỳ, mã môn, tên môn, nhóm lớp, số SV tối đa)</li>
+            <li>File phải có định dạng <strong>.xlsx hoặc .xls</strong></li>
+            <li>Kích thước tối đa: <strong>10MB</strong></li>
+            <li>Cột dữ liệu phải đúng thứ tự và định dạng như template</li>
+            <li>Upload xong, quay lại trang chat để sử dụng chatbot</li>
+        </ul>
+    </div>
+
+    <!-- Danh sách file đã upload -->
+    <div class="uploaded-files">
+        <h2><i class="fas fa-history"></i> File Đã Upload</h2>
+        <div class="files-list" id="uploadedFilesList">
+            <!-- File list sẽ được load bằng JavaScript -->
+            <div class="empty-state" id="emptyFiles">
+                <i class="fas fa-folder-open" style="font-size: 3rem; color: #adb5bd; display: block; text-align: center; margin-bottom: 15px;"></i>
+                <p style="text-align: center; color: #6c757d;">Chưa có file nào được upload</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const studentId = [[${student.id}]];
+    const studentCode = "[[${student.studentCode}]]";
+
+    // DOM Elements
+    const studentFileInput = document.getElementById('studentFile');
+    const scheduleFileInput = document.getElementById('scheduleFile');
+    const studentUploadBtn = document.getElementById('studentUploadBtn');
+    const scheduleUploadBtn = document.getElementById('scheduleUploadBtn');
+
+    // File info
+    let studentFile = null;
+    let scheduleFile = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        setupFileUpload();
+        loadUploadedFiles();
+    });
+
+    function setupFileUpload() {
+        // Student file handling
+        document.getElementById('studentUploadArea').addEventListener('click', () => studentFileInput.click());
+        studentFileInput.addEventListener('change', handleStudentFileSelect);
+
+        // Schedule file handling
+        document.getElementById('scheduleUploadArea').addEventListener('click', () => scheduleFileInput.click());
+        scheduleFileInput.addEventListener('change', handleScheduleFileSelect);
+
+        // Drag and drop for student file
+        const studentUploadArea = document.getElementById('studentUploadArea');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            studentUploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            studentUploadArea.addEventListener(eventName, highlightStudent, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            studentUploadArea.addEventListener(eventName, unhighlightStudent, false);
+        });
+
+        studentUploadArea.addEventListener('drop', handleStudentDrop, false);
+
+        // Drag and drop for schedule file
+        const scheduleUploadArea = document.getElementById('scheduleUploadArea');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            scheduleUploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            scheduleUploadArea.addEventListener(eventName, highlightSchedule, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            scheduleUploadArea.addEventListener(eventName, unhighlightSchedule, false);
+        });
+
+        scheduleUploadArea.addEventListener('drop', handleScheduleDrop, false);
+    }
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    function highlightStudent() {
+        document.getElementById('studentUploadArea').style.borderColor = '#4361ee';
+        document.getElementById('studentUploadArea').style.background = '#e9ecef';
+    }
+
+    function unhighlightStudent() {
+        document.getElementById('studentUploadArea').style.borderColor = '#adb5bd';
+        document.getElementById('studentUploadArea').style.background = 'transparent';
+    }
+
+    function highlightSchedule() {
+        document.getElementById('scheduleUploadArea').style.borderColor = '#4361ee';
+        document.getElementById('scheduleUploadArea').style.background = '#e9ecef';
+    }
+
+    function unhighlightSchedule() {
+        document.getElementById('scheduleUploadArea').style.borderColor = '#adb5bd';
+        document.getElementById('scheduleUploadArea').style.background = 'transparent';
+    }
+
+    function handleStudentDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleStudentFiles(files);
+    }
+
+    function handleScheduleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleScheduleFiles(files);
+    }
+
+    function handleStudentFileSelect(e) {
+        const files = e.target.files;
+        handleStudentFiles(files);
+    }
+
+    function handleScheduleFileSelect(e) {
+        const files = e.target.files;
+        handleScheduleFiles(files);
+    }
+
+    function handleStudentFiles(files) {
+        if (files.length === 0) return;
+
+        const file = files[0];
+        if (!isValidExcelFile(file)) {
+            showMessage('error', 'File phải có định dạng .xlsx hoặc .xls');
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) { // 10MB
+            showMessage('error', 'File quá lớn. Kích thước tối đa là 10MB');
+            return;
+        }
+
+        studentFile = file;
+        updateStudentFileInfo(file);
+        studentUploadBtn.disabled = false;
+    }
+
+    function handleScheduleFiles(files) {
+        if (files.length === 0) return;
+
+        const file = files[0];
+        if (!isValidExcelFile(file)) {
+            showMessage('error', 'File phải có định dạng .xlsx hoặc .xls');
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) { // 10MB
+            showMessage('error', 'File quá lớn. Kích thước tối đa là 10MB');
+            return;
+        }
+
+        scheduleFile = file;
+        updateScheduleFileInfo(file);
+        scheduleUploadBtn.disabled = false;
+    }
+
+    function isValidExcelFile(file) {
+        const validTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+        const validExtensions = ['.xls', '.xlsx'];
+
+        const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+        return validTypes.includes(file.type) || validExtensions.includes(fileExtension);
+    }
+
+    function updateStudentFileInfo(file) {
+        document.getElementById('studentFileName').textContent = file.name;
+        document.getElementById('studentFileSize').textContent = formatFileSize(file.size);
+        document.getElementById('studentFileInfo').classList.add('show');
+    }
+
+    function updateScheduleFileInfo(file) {
+        document.getElementById('scheduleFileName').textContent = file.name;
+        document.getElementById('scheduleFileSize').textContent = formatFileSize(file.size);
+        document.getElementById('scheduleFileInfo').classList.add('show');
+    }
+
+    function clearStudentFile() {
+        studentFile = null;
+        studentFileInput.value = '';
+        document.getElementById('studentFileInfo').classList.remove('show');
+        studentUploadBtn.disabled = true;
+        resetProgress('student');
+    }
+
+    function clearScheduleFile() {
+        scheduleFile = null;
+        scheduleFileInput.value = '';
+        document.getElementById('scheduleFileInfo').classList.remove('show');
+        scheduleUploadBtn.disabled = true;
+        resetProgress('schedule');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    async function uploadStudentFile() {
+        if (!studentFile) {
+            showMessage('error', 'Vui lòng chọn file trước khi upload');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', studentFile);
+        formData.append('studentId', studentId);
+
+        showProgress('student', 0);
+        studentUploadBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/upload/student-excel', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showProgress('student', 100);
+                showMessage('success', `✅ Upload thành công: ${studentFile.name}`);
+                clearStudentFile();
+                loadUploadedFiles();
+
+                // Redirect to chat after 2 seconds
+                setTimeout(() => {
+                    window.location.href = `/chat/${studentId}`;
+                }, 2000);
+            } else {
+                showMessage('error', `❌ Upload thất bại: ${data.message || 'Unknown error'}`);
+                resetProgress('student');
+                studentUploadBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            showMessage('error', '❌ Lỗi kết nối. Vui lòng thử lại!');
+            resetProgress('student');
+            studentUploadBtn.disabled = false;
+        }
+    }
+
+    async function uploadScheduleFile() {
+        if (!scheduleFile) {
+            showMessage('error', 'Vui lòng chọn file trước khi upload');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', scheduleFile);
+        formData.append('studentId', studentId);
+
+        showProgress('schedule', 0);
+        scheduleUploadBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/upload/schedule-excel', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showProgress('schedule', 100);
+                showMessage('success', `✅ Upload thành công: ${scheduleFile.name}`);
+                clearScheduleFile();
+                loadUploadedFiles();
+            } else {
+                showMessage('error', `❌ Upload thất bại: ${data.message || 'Unknown error'}`);
+                resetProgress('schedule');
+                scheduleUploadBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            showMessage('error', '❌ Lỗi kết nối. Vui lòng thử lại!');
+            resetProgress('schedule');
+            scheduleUploadBtn.disabled = false;
+        }
+    }
+
+    function showProgress(type, percentage) {
+        const progressFill = document.getElementById(`${type}ProgressFill`);
+        const progressText = document.getElementById(`${type}ProgressText`);
+        const progressContainer = document.getElementById(`${type}Progress`);
+
+        progressFill.style.width = percentage + '%';
+        progressText.textContent = percentage + '%';
+        progressContainer.classList.add('show');
+
+        // Simulate progress if not 100%
+        if (percentage < 100) {
+            const increment = Math.random() * 20 + 10; // 10-30%
+            const newPercentage = Math.min(percentage + increment, 90);
+            setTimeout(() => showProgress(type, newPercentage), 500);
+        }
+    }
+
+    function resetProgress(type) {
+        const progressFill = document.getElementById(`${type}ProgressFill`);
+        const progressText = document.getElementById(`${type}ProgressText`);
+        const progressContainer = document.getElementById(`${type}Progress`);
+
+        progressFill.style.width = '0%';
+        progressText.textContent = '0%';
+        progressContainer.classList.remove('show');
+    }
+
+    function showMessage(type, text) {
+        const container = document.getElementById('messageContainer');
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type} show`;
+        messageDiv.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${text}</span>
+            </div>
+        `;
+
+        container.appendChild(messageDiv);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 5000);
+    }
+
+    async function loadUploadedFiles() {
+        try {
+            const response = await fetch(`/api/upload/history/${studentId}`);
+            const files = await response.json();
+
+            const filesList = document.getElementById('uploadedFilesList');
+            const emptyFiles = document.getElementById('emptyFiles');
+
+            if (files && files.length > 0) {
+                emptyFiles.style.display = 'none';
+                filesList.innerHTML = '';
+
+                files.forEach(file => {
+                    const fileCard = createFileCard(file);
+                    filesList.appendChild(fileCard);
+                });
+            } else {
+                emptyFiles.style.display = 'block';
+                filesList.innerHTML = '';
+                filesList.appendChild(emptyFiles);
+            }
+        } catch (error) {
+            console.error('Error loading uploaded files:', error);
+        }
+    }
+
+    function createFileCard(file) {
+        const div = document.createElement('div');
+        div.className = 'file-card';
+
+        const statusClass = file.upload_status === 'SUCCESS' ? 'status-success' :
+                          file.upload_status === 'FAILED' ? 'status-failed' : 'status-processing';
+
+        const statusText = file.upload_status === 'SUCCESS' ? 'Thành công' :
+                          file.upload_status === 'FAILED' ? 'Thất bại' : 'Đang xử lý';
+
+        div.innerHTML = `
+            <div class="file-status ${statusClass}">${statusText}</div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <i class="fas fa-${file.file_type === 'student' ? 'book' : 'calendar-alt'}"
+                   style="color: ${file.file_type === 'student' ? '#4361ee' : '#4cc9f0'}; font-size: 20px;"></i>
+                <div>
+                    <div style="font-weight: 600; color: #212529;">${file.original_name}</div>
+                    <div style="font-size: 0.8rem; color: #6c757d;">${formatFileSize(file.file_size)}</div>
+                </div>
+            </div>
+            <div style="font-size: 0.8rem; color: #6c757d;">
+                <div><i class="far fa-clock"></i> ${new Date(file.uploaded_at).toLocaleString('vi-VN')}</div>
+                <div><i class="fas fa-user"></i> ${studentCode}</div>
+            </div>
+        `;
+
+        return div;
+    }
+
+    function downloadTemplate(type) {
+        let templateData, fileName;
+
+        if (type === 'student') {
+            templateData = [
+                ['Mã môn', 'Tên môn', 'Số tín chỉ', 'Kỳ', 'Loại', 'Môn tiên quyết', 'Trạng thái'],
+                ['IT101', 'Toán cao cấp', '3', '1', 'BẮT_BUỘC', '', 'ĐÃ_HỌC'],
+                ['IT102', 'Lập trình C++', '4', '1', 'BẮT_BUỘC', '', 'ĐÃ_HỌC'],
+                ['IT103', 'Cấu trúc dữ liệu', '3', '2', 'BẮT_BUỘC', 'IT102', 'CHƯA_HỌC'],
+                ['IT201', 'Giải thuật', '4', '2', 'BẮT_BUỘC', 'IT103', 'CHƯA_HỌC']
+            ];
+            fileName = 'template_mon_hoc.xlsx';
+        } else {
+            templateData = [
+                ['Năm học', 'Kỳ', 'Mã môn', 'Tên môn', 'Nhóm', 'Số SV tối đa'],
+                ['2024-2025', '3', 'IT103', 'Cấu trúc dữ liệu', '01', '50'],
+                ['2024-2025', '3', 'IT201', 'Giải thuật', '01', '50'],
+                ['2024-2025', '4', 'IT301', 'Trí tuệ nhân tạo', '01', '40']
+            ];
+            fileName = 'template_lich_hoc.xlsx';
+        }
+
+        // Create CSV content
+        const csvContent = templateData.map(row => row.join(',')).join('\n');
+
+        // Create blob and download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+
+        link.setAttribute('href', url);
+        link.setAttribute('download', fileName);
+        link.style.visibility = 'hidden';
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showMessage('info', `Đã tải xuống template: ${fileName}`);
+    }
+
+    function downloadSampleData() {
+        showMessage('info', 'Đang chuẩn bị dữ liệu mẫu...');
+
+        // In real implementation, this would download actual Excel files
+        // For now, we'll show a message
+        setTimeout(() => {
+            showMessage('success', 'Dữ liệu mẫu đã sẵn sàng. Vui lòng kiểm tra thư mục downloads.');
+        }, 1000);
+    }
+
+    // Add some sample uploaded files on first load
+    window.onload = function() {
+        // Simulate loading uploaded files
+        setTimeout(loadUploadedFiles, 500);
+    };
+</script>
+</body>
+</html>

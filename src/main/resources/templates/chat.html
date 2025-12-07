@@ -1,0 +1,377 @@
+<!-- File: src/main/resources/templates/chat.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot - [[${student.fullName}]]</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-robot"></i> IT Study Assistant</h2>
+            <div class="user-info">
+                <i class="fas fa-user-graduate"></i>
+                <div class="user-details">
+                    <strong th:text="${student.fullName}">Nguyễn Văn A</strong>
+                    <span th:text="${student.studentCode}">IT001</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <h3><i class="fas fa-file-upload"></i> Upload Files</h3>
+            <div class="upload-box" onclick="document.getElementById('excelFile').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Kéo thả file Excel hoặc click để upload</p>
+                <input type="file" id="excelFile" accept=".xlsx,.xls" multiple hidden>
+            </div>
+            <div class="file-list" id="fileList">
+                <!-- Files will be listed here -->
+            </div>
+        </div>
+
+        <div class="quick-questions">
+            <h3><i class="fas fa-bolt"></i> Câu hỏi nhanh</h3>
+            <button class="quick-btn" onclick="sendQuickQuestion('Kỳ sau tôi nên học những môn gì?')">
+                <i class="fas fa-forward"></i> Môn học kỳ tới
+            </button>
+            <button class="quick-btn" onclick="sendQuickQuestion('Tôi đang thiếu những môn bắt buộc nào?')">
+                <i class="fas fa-exclamation-circle"></i> Môn bắt buộc còn thiếu
+            </button>
+            <button class="quick-btn" onclick="sendQuickQuestion('Tổng số tín chỉ tôi đã học là bao nhiêu?')">
+                <i class="fas fa-calculator"></i> Tổng số tín chỉ
+            </button>
+            <button class="quick-btn" onclick="sendQuickQuestion('Môn tự chọn còn lại của tôi?')">
+                <i class="fas fa-list"></i> Môn tự chọn còn lại
+            </button>
+            <button class="quick-btn" onclick="sendQuickQuestion('Thông tin môn tiên quyết?')">
+                <i class="fas fa-link"></i> Môn tiên quyết
+            </button>
+            <button class="quick-btn" onclick="sendQuickQuestion('Lịch học kỳ tới thế nào?')">
+                <i class="fas fa-calendar-alt"></i> Lịch học kỳ tới
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="/" class="home-btn">
+                <i class="fas fa-home"></i> Trang chủ
+            </a>
+            <a th:href="@{/upload/{id}(id=${student.id})}" class="upload-btn">
+                <i class="fas fa-upload"></i> Upload File
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">
+                <h1><i class="fas fa-comments"></i> IT Study Chatbot</h1>
+                <p>Hỗ trợ lộ trình học tập cho sinh viên CNTT</p>
+            </div>
+            <div class="chat-status">
+                <span class="status-dot"></span>
+                <span>Online</span>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will appear here -->
+            <div class="message bot welcome">
+                <div class="avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="message-text">
+                        <strong>👋 Xin chào [[${student.fullName}]]!</strong><br><br>
+                        Tôi là <strong>Chatbot Hỗ trợ Lộ trình Học tập CNTT</strong>. Tôi có thể giúp bạn:<br><br>
+                        📚 <strong>Về môn học:</strong><br>
+                        • Xem các môn có thể học kỳ tới<br>
+                        • Kiểm tra môn bắt buộc còn thiếu<br>
+                        • Xem môn tự chọn còn lại<br>
+                        • Thông tin môn tiên quyết<br><br>
+                        📊 <strong>Thống kê học tập:</strong><br>
+                        • Tổng số tín chỉ đã học<br>
+                        • Tiến độ hoàn thành chương trình<br>
+                        • Danh sách tất cả môn học<br><br>
+                        💡 <strong>Để bắt đầu:</strong><br>
+                        1. Upload file Excel chứa thông tin môn học của bạn<br>
+                        2. Upload file Excel chứa lịch học (nếu có)<br>
+                        3. Hỏi tôi bất kỳ câu hỏi nào về lộ trình học tập!<br><br>
+                        Hãy cho tôi biết bạn cần hỗ trợ gì nhé! 😊
+                    </div>
+                    <div class="message-time" id="welcomeTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-container">
+                <button class="attach-btn" onclick="document.getElementById('excelFile').click()" title="Attach file">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <input type="text"
+                       id="messageInput"
+                       placeholder="Nhập câu hỏi của bạn về lộ trình học tập..."
+                       autocomplete="off"
+                       onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()" title="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="input-hints">
+                <span>Gợi ý: </span>
+                <span class="hint" onclick="sendQuickQuestion('Danh sách tất cả môn học của tôi')">Tất cả môn học</span>
+                <span class="hint" onclick="sendQuickQuestion('Tiến độ học tập của tôi')">Tiến độ học tập</span>
+                <span class="hint" onclick="sendQuickQuestion('Tôi cần học bao nhiêu tín chỉ nữa?')">Tín chỉ còn lại</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set welcome message time
+    document.getElementById('welcomeTime').textContent = new Date().toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    const studentId = [[${student.id}]];
+    const studentName = "[[${student.fullName}]]";
+
+    let isStreaming = false;
+
+    function sendQuickQuestion(question) {
+        document.getElementById('messageInput').value = question;
+        sendMessage();
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const message = input.value.trim();
+
+        if (!message || isStreaming) return;
+
+        // Add user message
+        addMessage('user', message);
+        input.value = '';
+
+        // Show typing indicator
+        const typingIndicator = showTypingIndicator();
+
+        try {
+            isStreaming = true;
+
+            const response = await fetch('/api/chat/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    studentId: studentId
+                })
+            });
+
+            const data = await response.json();
+
+            // Remove typing indicator
+            typingIndicator.remove();
+
+            // Add bot response
+            addMessage('bot', data.message);
+
+        } catch (error) {
+            console.error('Error:', error);
+            typingIndicator.remove();
+            addMessage('bot', 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại!');
+        } finally {
+            isStreaming = false;
+        }
+    }
+
+    function addMessage(sender, content) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}`;
+
+        const time = new Date().toLocaleTimeString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        messageDiv.innerHTML = `
+            <div class="avatar">
+                <i class="fas fa-${sender === 'bot' ? 'robot' : 'user'}"></i>
+            </div>
+            <div class="message-content">
+                <div class="message-text">${formatMessage(content)}</div>
+                <div class="message-time">${time}</div>
+            </div>
+        `;
+
+        messagesContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+        const messagesContainer = document.getElementById('chatMessages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot typing';
+        typingDiv.innerHTML = `
+            <div class="avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-content">
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        `;
+
+        messagesContainer.appendChild(typingDiv);
+        scrollToBottom();
+        return typingDiv;
+    }
+
+    function formatMessage(content) {
+        // Convert markdown-like formatting
+        return content
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>')
+            .replace(/✅/g, '<span class="emoji">✅</span>')
+            .replace(/❌/g, '<span class="emoji">❌</span>')
+            .replace(/📚/g, '<span class="emoji">📚</span>')
+            .replace(/📊/g, '<span class="emoji">📊</span>')
+            .replace(/📅/g, '<span class="emoji">📅</span>')
+            .replace(/💡/g, '<span class="emoji">💡</span>')
+            .replace(/⚠️/g, '<span class="emoji">⚠️</span>')
+            .replace(/🔗/g, '<span class="emoji">🔗</span>')
+            .replace(/🎯/g, '<span class="emoji">🎯</span>')
+            .replace(/📈/g, '<span class="emoji">📈</span>')
+            .replace(/📋/g, '<span class="emoji">📋</span>')
+            .replace(/🔍/g, '<span class="emoji">🔍</span>')
+            .replace(/👋/g, '<span class="emoji">👋</span>')
+            .replace(/🎉/g, '<span class="emoji">🎉</span>')
+            .replace(/🎓/g, '<span class="emoji">🎓</span>')
+            .replace(/👍/g, '<span class="emoji">👍</span>')
+            .replace(/💪/g, '<span class="emoji">💪</span>');
+    }
+
+    function scrollToBottom() {
+        const messagesContainer = document.getElementById('chatMessages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // File upload handling
+    document.getElementById('excelFile').addEventListener('change', async function(e) {
+        const files = e.target.files;
+        const fileList = document.getElementById('fileList');
+
+        for (const file of files) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <i class="fas fa-file-excel"></i>
+                <span>${file.name}</span>
+                <div class="file-status">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            `;
+            fileList.appendChild(fileItem);
+
+            // Upload file
+            await uploadFile(file, fileItem);
+        }
+    });
+
+    async function uploadFile(file, fileItem) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('studentId', studentId);
+
+        try {
+            let url = '/api/upload/student-excel';
+            let message = 'student data';
+
+            // Simple detection based on filename
+            if (file.name.toLowerCase().includes('schedule') || file.name.toLowerCase().includes('lich')) {
+                url = '/api/upload/schedule-excel';
+                message = 'schedule data';
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                fileItem.querySelector('.file-status').innerHTML = '<i class="fas fa-check-circle success"></i>';
+                addMessage('bot', `✅ Đã xử lý file <strong>${file.name}</strong> thành công!<br>Bây giờ tôi đã có thông tin ${message} của bạn. Hãy hỏi tôi bất kỳ câu hỏi nào về lộ trình học tập!`);
+            } else {
+                fileItem.querySelector('.file-status').innerHTML = '<i class="fas fa-times-circle error"></i>';
+                addMessage('bot', `❌ Lỗi khi xử lý file ${file.name}: ${data.message || 'Unknown error'}`);
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            fileItem.querySelector('.file-status').innerHTML = '<i class="fas fa-times-circle error"></i>';
+            addMessage('bot', `❌ Lỗi kết nối khi upload file ${file.name}`);
+        }
+    }
+
+    // Auto-focus on input
+    document.getElementById('messageInput').focus();
+
+    // Add CSS for emojis
+    const style = document.createElement('style');
+    style.textContent = `
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        .file-status .success {
+            color: #4ade80;
+        }
+        .file-status .error {
+            color: #ef4444;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #6c757d;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
